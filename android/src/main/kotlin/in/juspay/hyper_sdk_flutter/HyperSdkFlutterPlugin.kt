@@ -96,6 +96,7 @@ class HyperSdkFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             "process" -> process(call.argument<Map<String, Any>>("params") ?: mapOf(), result)
             "terminate" -> terminate(result)
             "isInitialised" -> isInitialised(result)
+            "getSessionId" -> getSessionId(result)
             "onBackPress" -> onBackPress(result)
             "openPaymentPage" -> openPaymentPage(call.argument<Map<String, Any>>("params"), result)
             "processWithView" -> processWithView(
@@ -264,6 +265,10 @@ class HyperSdkFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
         }
     }
 
+    private fun getFragmentActivity(): FragmentActivity? {
+        return binding?.activity as? FragmentActivity
+    }
+
     private fun process(params: Map<String, Any>, result: Result) {
         val hyperServices = this.hyperServices
         if (hyperServices == null) {
@@ -288,6 +293,15 @@ class HyperSdkFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
         webViewConfigurationCallback?.let { hyperServices.setWebViewConfigurationCallback(it) }
         hyperServices.process(activity, view, JSONObject(params))
         result.success(true)
+    }
+
+    private fun getSessionId(result:Result) {
+        try {
+            val sessionId = hyperServices?.getSessionId() ?: ""
+            result.success(sessionId)
+        } catch (e: Exception) {
+            result.success("")
+        }
     }
 
     private fun processWithActivity(params: Map<String, Any>, result: Result) {
